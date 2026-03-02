@@ -1,0 +1,29 @@
+{
+  "type": "project",
+  "name": "FORGE",
+  "description": "Project management web application with kanban, analytics, and AI chatbot",
+  "version": "0.1.0",
+  "stack": {
+    "backend": "Go 1.24",
+    "database": "SQLite (modernc.org/sqlite, pure Go, no CGO)",
+    "frontend": "React 18 + Vite + TypeScript",
+    "styling": "Tailwind CSS",
+    "charts": "Recharts",
+    "drag_drop": "@hello-pangea/dnd"
+  },
+  "blueprints": [
+    ".project/blueprints/forge-overview.md",
+    ".project/blueprints/forge-architecture.md",
+    ".project/blueprints/forge-kanban.md",
+    ".project/blueprints/forge-ui.md",
+    ".project/blueprints/forge-chatbot.md"
+  ],
+  "gotchas": [
+    "go:embed requires static/ directory at build time",
+    "Build frontend before 'go build'",
+    "SQLite uses modernc.org/sqlite for CGO-free builds",
+    "Dark theme (#0a0a0a/#ff0040) is default",
+    "Chatbot is auth-gated with limited scope"
+  ],
+  "status": "blueprint_phase"
+}
