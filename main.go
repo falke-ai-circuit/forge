@@ -4,7 +4,10 @@ import (
 	"embed"
 	"log"
 	"net/http"
-	"os"
+
+	"forge/internal/api"
+	"forge/internal/config"
+	"forge/internal/db"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -14,10 +17,22 @@ import (
 var staticFiles embed.FS
 
 func main() {
-	// TODO: Initialize SQLite database
-	// TODO: Run migrations
-	// TODO: Initialize services (telegram, chatbot)
+	// Load configuration
+	cfg := config.Load()
+	log.Printf("FORGE starting with DB: %s", cfg.DBPath)
 
+	// Initialize database
+	database, err := db.New(cfg.DBPath)
+	if err != nil {
+		log.Fatalf("Failed to initialize database: %v", err)
+	}
+	defer database.Close()
+	log.Println("Database initialized successfully")
+
+	// Create API handler
+	handler := api.NewHandler(database)
+
+	// Setup router
 	r := chi.NewRouter()
 
 	// Middleware stack
@@ -42,23 +57,13 @@ func main() {
 
 	// API routes
 	r.Route("/api", func(r chi.Router) {
-		// TODO: Auth middleware
-		// TODO: Register all API handlers
-		
-		r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte(`{"status":"ok"}`))
-		})
+		handler.Routes(r)
 	})
 
 	// Static files (embedded React app)
 	staticFS := http.FileServer(http.FS(staticFiles))
 	r.Handle("/*", staticFS)
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-
-	log.Printf("FORGE starting on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, r))
+	log.Printf("FORGE server starting on :%s", cfg.Port)
+	log.Fatal(http.ListenAndServe(":"+cfg.Port, r))
 }

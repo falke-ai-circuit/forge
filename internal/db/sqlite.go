@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"embed"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	_ "modernc.org/sqlite"
 )
@@ -17,12 +19,46 @@ type DB struct {
 	Conn *sql.DB
 }
 
-// New creates a new database connection
+// New creates a new database connection with migrations
 func New(dbPath string) (*DB, error) {
-	// TODO: Implement connection with modernc.org/sqlite
-	// TODO: Enable WAL mode
-	// TODO: Run migrations
-	return nil, fmt.Errorf("not implemented")
+	// Ensure directory exists
+	dir := filepath.Dir(dbPath)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return nil, fmt.Errorf("failed to create data directory: %w", err)
+	}
+
+	// Open database with WAL mode and foreign keys
+	dsn := dbPath + "?_journal_mode=WAL&_foreign_keys=on"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open database: %w", err)
+	}
+
+	// Verify connection
+	if err := db.Ping(); err != nil {
+		return nil, fmt.Errorf("failed to ping database: %w", err)
+	}
+
+	// Run migrations
+	if err := runMigrations(db); err != nil {
+		return nil, fmt.Errorf("failed to run migrations: %w", err)
+	}
+
+	return &DB{Conn: db}, nil
+}
+
+// runMigrations executes schema.sql against the database
+func runMigrations(db *sql.DB) error {
+	schema, err := schemaFS.ReadFile("schema.sql")
+	if err != nil {
+		return fmt.Errorf("failed to read schema file: %w", err)
+	}
+
+	if _, err := db.Exec(string(schema)); err != nil {
+		return fmt.Errorf("failed to execute schema: %w", err)
+	}
+
+	return nil
 }
 
 // Close closes the database connection
@@ -32,6 +68,3 @@ func (d *DB) Close() error {
 	}
 	return nil
 }
-
-// TODO: Implement migration runner
-// TODO: Implement schema loading from schema.sql

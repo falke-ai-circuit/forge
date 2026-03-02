@@ -1,35 +1,54 @@
-import { ThemeProvider } from './theme/ThemeProvider';
-import './index.css';
+import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { ThemeProvider, useTheme } from "./theme/ThemeProvider";
+import { Dashboard } from "./pages/Dashboard";
+import { Projects } from "./pages/Projects";
+import { ProjectDetail } from "./pages/ProjectDetail";
+import { ThemeToggle } from "./components/ThemeToggle";
+import "./index.css";
 
-// TODO: Import actual components when implemented
-// import { Header } from './components/Header';
-// import { Dashboard } from './pages/Dashboard';
-// import { KanbanBoard } from './components/KanbanBoard';
+function Header() {
+  const { colors } = useTheme();
+
+  return (
+    <header
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "1rem 0",
+        marginBottom: "1.5rem",
+        borderBottom: `1px solid ${colors.border}`,
+      }}
+    >
+      <Link to="/" style={{ textDecoration: "none" }}>
+        <h1 style={{ color: colors.accent, margin: 0 }}>◈ FORGE</h1>
+      </Link>
+      <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+        <nav style={{ display: "flex", gap: "1rem" }}>
+          <Link to="/" style={{ color: colors.text, textDecoration: "none" }}>Dashboard</Link>
+          <Link to="/projects" style={{ color: colors.text, textDecoration: "none" }}>Projects</Link>
+        </nav>
+        <ThemeToggle />
+      </div>
+    </header>
+  );
+}
 
 function App() {
   return (
     <ThemeProvider>
-      <div className="app">
-        {/* TODO: Replace with actual layout components */}
-        <header className="header">
-          <h1>◈ FORGE</h1>
-          <p>Project Management Platform</p>
-        </header>
-        
-        <main className="main">
-          <div className="placeholder">
-            <h2>Blueprints Phase</h2>
-            <p>Review blueprints in .project/blueprints/ before implementation.</p>
-            <ul>
-              <li>forge-overview.md</li>
-              <li>forge-architecture.md</li>
-              <li>forge-kanban.md</li>
-              <li>forge-ui.md</li>
-              <li>forge-chatbot.md</li>
-            </ul>
-          </div>
-        </main>
-      </div>
+      <Router>
+        <div className="app" style={{ maxWidth: "1400px", margin: "0 auto", padding: "0 1rem" }}>
+          <Header />
+          <main>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:id" element={<ProjectDetail />} />
+            </Routes>
+          </main>
+        </div>
+      </Router>
     </ThemeProvider>
   );
 }
