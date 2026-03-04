@@ -29,6 +29,10 @@ func (h *Handler) Routes(r chi.Router) {
 			r.Get("/", h.getProject)
 			r.Put("/", h.updateProject)
 			r.Delete("/", h.deleteProject)
+			r.Route("/columns", func(r chi.Router) {
+				r.Get("/", h.listColumns)
+				r.Post("/", h.createColumn)
+			})
 			r.Get("/tasks", h.listProjectTasks)
 			r.Post("/tasks", h.createTask)
 		})
@@ -38,6 +42,10 @@ func (h *Handler) Routes(r chi.Router) {
 		r.Put("/{id}", h.updateTask)
 		r.Delete("/{id}", h.deleteTask)
 		r.Post("/{id}/move", h.moveTask)
+	})
+	r.Route("/columns", func(r chi.Router) {
+		r.Put("/{id}", h.updateColumn)
+		r.Delete("/{id}", h.deleteColumn)
 	})
 }
 
