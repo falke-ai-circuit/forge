@@ -228,17 +228,17 @@ func (h *Handler) updateTask(w http.ResponseWriter, r *http.Request) {
 		UPDATE tasks SET
 			title = COALESCE(NULLIF(?, ''), title),
 			description = COALESCE(NULLIF(?, ''), description),
-			priority = CASE WHEN ? >= 0 THEN ? ELSE priority END,
+			priority = CASE WHEN ? IS NOT NULL THEN ? ELSE priority END,
 			status = COALESCE(NULLIF(?, ''), status),
 			column_id = COALESCE(?, column_id),
-			position = CASE WHEN ? >= 0 THEN ? ELSE position END,
+			position = CASE WHEN ? IS NOT NULL THEN ? ELSE position END,
 			assignee_id = COALESCE(NULLIF(?, ''), assignee_id),
 			due_date = COALESCE(?, due_date),
 			completed_at = COALESCE(?, completed_at),
 			updated_at = CURRENT_TIMESTAMP
 		WHERE id = ?
-	`, req.Title, req.Description, req.Priority, req.Priority, req.Status,
-		columnID, req.Position, req.Position, req.AssigneeID, dueDate, completedAt, id)
+	`, req.Title, req.Description, req.Priority, derefInt(req.Priority), req.Status,
+		columnID, req.Position, derefInt(req.Position), req.AssigneeID, dueDate, completedAt, id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

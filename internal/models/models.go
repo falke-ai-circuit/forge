@@ -116,10 +116,10 @@ type CreateTaskRequest struct {
 type UpdateTaskRequest struct {
 	Title       string `json:"title,omitempty"`
 	Description string `json:"description,omitempty"`
-	Priority    int    `json:"priority,omitempty"`
+	Priority    *int   `json:"priority,omitempty"`
 	Status      string `json:"status,omitempty"`
 	ColumnID    string `json:"columnId,omitempty"`
-	Position    int    `json:"position,omitempty"`
+	Position    *int   `json:"position,omitempty"`
 	AssigneeID  string `json:"assigneeId,omitempty"`
 	DueDate     string `json:"dueDate,omitempty"`
 }

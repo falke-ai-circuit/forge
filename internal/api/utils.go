@@ -11,3 +11,11 @@ func generateID() string {
 	rand.Read(bytes)
 	return hex.EncodeToString(bytes)
 }
+
+// derefInt safely dereferences a *int for SQL nullable args.
+func derefInt(p *int) interface{} {
+	if p == nil {
+		return nil
+	}
+	return *p
+}
