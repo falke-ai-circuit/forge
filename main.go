@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"io/fs"
 	"log"
 	"net/http"
 
@@ -13,15 +14,13 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-//go:embed static/*
+//go:embed all:static
 var staticFiles embed.FS
 
 func main() {
-	// Load configuration
 	cfg := config.Load()
 	log.Printf("FORGE starting with DB: %s", cfg.DBPath)
 
-	// Initialize database
 	database, err := db.New(cfg.DBPath)
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
@@ -29,19 +28,14 @@ func main() {
 	defer database.Close()
 	log.Println("Database initialized successfully")
 
-	// Create API handler
 	handler := api.NewHandler(database)
 
-	// Setup router
 	r := chi.NewRouter()
-
-	// Middleware stack
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RealIP)
 	r.Use(middleware.RequestID)
 
-	// CORS for API
 	r.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -55,14 +49,45 @@ func main() {
 		})
 	})
 
-	// API routes
 	r.Route("/api", func(r chi.Router) {
 		handler.Routes(r)
 	})
 
-	// Static files (embedded React app)
-	staticFS := http.FileServer(http.FS(staticFiles))
-	r.Handle("/*", staticFS)
+	// Serve embedded React SPA with SPA fallback
+	sub, err := fs.Sub(staticFiles, "static")
+	if err != nil {
+		log.Fatalf("Failed to sub static FS: %v", err)
+	}
+
+	// Custom SPA handler: strip leading slash, empty path -> index.html, file not found -> index.html
+	r.Get("/*", func(w http.ResponseWriter, r *http.Request) {
+		path := r.URL.Path
+		// Strip leading slash for file server
+		if path == "/" {
+			path = ""
+		} else if len(path) > 0 && path[0] == '/' {
+			path = path[1:]
+		}
+
+		// Try to open the file
+		file, err := sub.Open(path)
+		if err != nil {
+			// File not found - serve index.html for SPA fallback
+			path = "index.html"
+			file, err = sub.Open(path)
+			if err != nil {
+				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				return
+			}
+			file.Close()
+			r.URL.Path = "/"
+		} else {
+			file.Close()
+		}
+
+		// Serve the file
+		http.FileServer(http.FS(sub)).ServeHTTP(w, r)
+	})
 
 	log.Printf("FORGE server starting on :%s", cfg.Port)
 	log.Fatal(http.ListenAndServe(":"+cfg.Port, r))
