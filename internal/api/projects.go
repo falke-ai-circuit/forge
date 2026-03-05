@@ -55,9 +55,9 @@ func (h *Handler) Routes(r chi.Router) {
 		r.Get("/{id}/dependents", h.getTaskDependents)
 		r.Delete("/{id}/dependencies/{dependsOnId}", h.removeTaskDependency)
 	})
-	r.Route("/columns", func(r chi.Router) {
-		r.Put("/{id}", h.updateColumn)
-		r.Delete("/{id}", h.deleteColumn)
+	r.Route("/projects/{projectId}/columns/{columnId}", func(r chi.Router) {
+		r.Put("/", h.updateColumn)
+		r.Delete("/", h.deleteColumn)
 	})
 	r.Get("/dashboard", h.getDashboardStats)
 }

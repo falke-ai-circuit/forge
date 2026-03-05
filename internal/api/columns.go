@@ -124,7 +124,10 @@ type UpdateColumnRequest struct {
 
 // UpdateColumn updates a column
 func (h *Handler) updateColumn(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
+	id := chi.URLParam(r, "columnId")
+	if id == "" {
+		id = chi.URLParam(r, "id")
+	}
 
 	var req UpdateColumnRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -169,7 +172,10 @@ func (h *Handler) updateColumn(w http.ResponseWriter, r *http.Request) {
 
 // DeleteColumn deletes a column (tasks move to backlog)
 func (h *Handler) deleteColumn(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
+	id := chi.URLParam(r, "columnId")
+	if id == "" {
+		id = chi.URLParam(r, "id")
+	}
 
 	// Move tasks in this column to backlog (null column_id)
 	_, err := h.DB.Conn.Exec(`

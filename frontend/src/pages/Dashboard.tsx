@@ -13,14 +13,13 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/projects')
+    fetch('/api/dashboard')
       .then(r => r.json())
-      .then((projects) => {
-        const projectCount = Array.isArray(projects) ? projects.length : 0;
-        const taskCount = Array.isArray(projects) 
-          ? projects.reduce((acc, p) => acc + (p.taskCount || 0), 0)
-          : 0;
-        setStats({ projectCount, taskCount });
+      .then((data) => {
+        setStats({
+          projectCount: data.projectCount || 0,
+          taskCount: data.taskCount || 0
+        });
         setLoading(false);
       })
       .catch(() => setLoading(false));

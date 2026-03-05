@@ -3,6 +3,8 @@ import { ThemeProvider, useTheme } from "./theme/ThemeProvider";
 import { Dashboard } from "./pages/Dashboard";
 import { Projects } from "./pages/Projects";
 import { ProjectDetail } from "./pages/ProjectDetail";
+import { Kanban } from "./pages/Kanban";
+import { Analytics } from "./pages/Analytics";
 import { ThemeToggle } from "./components/ThemeToggle";
 import "./index.css";
 
@@ -27,6 +29,8 @@ function Header() {
         <nav style={{ display: "flex", gap: "1rem" }}>
           <Link to="/" style={{ color: colors.text, textDecoration: "none" }}>Dashboard</Link>
           <Link to="/projects" style={{ color: colors.text, textDecoration: "none" }}>Projects</Link>
+          <Link to="/kanban" style={{ color: colors.text, textDecoration: "none" }}>Kanban</Link>
+          <Link to="/analytics" style={{ color: colors.text, textDecoration: "none" }}>Analytics</Link>
         </nav>
         <ThemeToggle />
       </div>
@@ -45,6 +49,8 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:id" element={<ProjectDetail />} />
+              <Route path="/kanban" element={<Kanban />} />
+              <Route path="/analytics" element={<Analytics />} />
             </Routes>
           </main>
         </div>
