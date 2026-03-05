@@ -22,6 +22,13 @@ func NewHandler(database *db.DB) *Handler {
 
 func (h *Handler) Routes(r chi.Router) {
 	r.Get("/health", h.healthHandler)
+
+	// Global analytics endpoint
+	r.Get("/analytics", h.getGlobalAnalytics)
+
+	// Chat endpoint
+	r.Post("/chat", h.chatHandler)
+
 	r.Route("/projects", func(r chi.Router) {
 		r.Get("/", h.listProjects)
 		r.Post("/", h.createProject)
@@ -35,6 +42,7 @@ func (h *Handler) Routes(r chi.Router) {
 			})
 			r.Get("/tasks", h.listProjectTasks)
 			r.Post("/tasks", h.createTask)
+			r.Get("/analytics", h.getProjectAnalytics)
 		})
 	})
 	r.Route("/tasks", func(r chi.Router) {
@@ -42,11 +50,16 @@ func (h *Handler) Routes(r chi.Router) {
 		r.Put("/{id}", h.updateTask)
 		r.Delete("/{id}", h.deleteTask)
 		r.Post("/{id}/move", h.moveTask)
+		r.Get("/{id}/dependencies", h.listTaskDependencies)
+		r.Post("/{id}/dependencies", h.addTaskDependency)
+		r.Get("/{id}/dependents", h.getTaskDependents)
+		r.Delete("/{id}/dependencies/{dependsOnId}", h.removeTaskDependency)
 	})
 	r.Route("/columns", func(r chi.Router) {
 		r.Put("/{id}", h.updateColumn)
 		r.Delete("/{id}", h.deleteColumn)
 	})
+	r.Get("/dashboard", h.getDashboardStats)
 }
 
 func (h *Handler) healthHandler(w http.ResponseWriter, r *http.Request) {

@@ -129,3 +129,38 @@ type DashboardStats struct {
 	ProjectCount int `json:"projectCount"`
 	TaskCount    int `json:"taskCount"`
 }
+
+// AnalyticsStats represents analytics data for a project
+type AnalyticsStats struct {
+	ProjectID       string            `json:"projectId"`
+	TotalTasks      int               `json:"totalTasks"`
+	TasksByStatus   map[string]int    `json:"tasksByStatus"`
+	TasksByPriority map[string]int    `json:"tasksByPriority"`
+	Burndown        []BurndownPoint   `json:"burndown"`
+}
+
+// BurndownPoint represents a single point in burndown chart
+type BurndownPoint struct {
+	Date        string `json:"date"`
+	OpenTasks   int    `json:"openTasks"`
+	Completed   int    `json:"completed"`
+}
+
+// TaskDependencyRequest represents a request to add a dependency
+type TaskDependencyRequest struct {
+	DependsOnTaskID string `json:"dependsOnTaskId"`
+	Type            string `json:"type,omitempty"`
+}
+
+// ChatRequest represents a chat message request
+type ChatRequest struct {
+	Message    string `json:"message"`
+	ProjectID  string `json:"projectId,omitempty"`
+	Context    string `json:"context,omitempty"`
+}
+
+// ChatResponse represents a chat response
+type ChatResponse struct {
+	Response string   `json:"response"`
+	Tasks    []Task   `json:"tasks,omitempty"`
+}
